@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教會領袖潛能測評：贏在扭轉力 x MBTI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; }
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4F46E5;
+            cursor: pointer;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-church text-2xl"></i>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight">教會領袖潛能測評</h1>
+                    <p class="text-xs text-indigo-300">孔毅《贏在扭轉力》 x MBTI</p>
+                </div>
+            </div>
+            <div id="progress-container" class="hidden w-1/3 md:w-1/4">
+                <div class="text-xs text-right mb-1 text-indigo-200" id="progress-text">0%</div>
+                <div class="w-full bg-indigo-800 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="bg-white rounded-xl shadow-md p-8 text-center fade-in">
+            <div class="mb-6 text-indigo-600">
+                <i class="fas fa-search-location text-6xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold mb-4 text-gray-900">發掘你的屬靈原廠設定</h2>
+            <p class="text-lg text-gray-600 mb-6 leading-relaxed">
+                這不是一般的性格測驗。我們結合了孔毅老師的<strong>「扭轉五力」(XQ)</strong> 與 <strong>MBTI 理論</strong>，
+                透過 80 道運用<strong>「第一性原理」</strong>設計的問題，協助您找到神在教會與職場中為您預備的獨特位置。
+            </p>
+            
+            <div class="grid md:grid-cols-3 gap-4 text-left mb-8">
+                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                    <h3 class="font-bold text-indigo-800 mb-2"><i class="fas fa-bullseye mr-2"></i>扭轉五力</h3>
+                    <p class="text-sm text-gray-600">分析您的眼力、魅力、動力、魄力與德力，找出您的領導潛能。</p>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                    <h3 class="font-bold text-indigo-800 mb-2"><i class="fas fa-shapes mr-2"></i>第一性原理</h3>
+                    <p class="text-sm text-gray-600">不貼標籤，而是回歸本質，分析您適合「牆內」還是「牆外」事奉。</p>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                    <h3 class="font-bold text-indigo-800 mb-2"><i class="fas fa-chart-pie mr-2"></i>視覺化分析</h3>
+                    <p class="text-sm text-gray-600">生成雷達圖與性格光譜，提供具體的事奉建議與互補夥伴。</p>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full text-lg transition duration-300 shadow-lg transform hover:scale-105">
+                開始測評 (約需 10-15 分鐘)
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div id="section-intro" class="mb-6 bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r shadow-sm fade-in">
+                <h3 id="section-title" class="text-xl font-bold text-blue-900"></h3>
+                <p id="section-desc" class="text-blue-700 mt-1"></p>
+            </div>
+
+            <form id="quiz-form" class="space-y-8">
+                <div id="questions-container" class="space-y-6">
+                    <!-- Questions will be injected here -->
+                </div>
+
+                <div class="flex justify-between pt-6 border-t border-gray-200 mt-8">
+                    <button type="button" id="prev-btn" onclick="prevPage()" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded transition">
+                        上一頁
+                    </button>
+                    <button type="button" id="next-btn" onclick="nextPage()" class="ml-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-8 rounded shadow transition">
+                        下一頁
+                    </button>
+                    <button type="button" id="submit-btn" onclick="calculateResults()" class="hidden ml-auto bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-8 rounded shadow transition">
+                        查看分析結果
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden space-y-8 fade-in">
+            
+            <!-- Intro Result -->
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 border-t-8 border-indigo-600 text-center">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">您的測評結果分析</h2>
+                <div id="archetype-badge" class="inline-block bg-indigo-100 text-indigo-800 text-xl font-bold px-4 py-2 rounded-full mt-2 mb-4">
+                    分析中...
+                </div>
+                <p id="archetype-desc" class="text-gray-600 max-w-2xl mx-auto"></p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- 5 Forces Radar Chart -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">扭轉五力 (XQ) 雷達圖</h3>
+                    <div class="relative h-64 w-full">
+                        <canvas id="xqChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-500 space-y-1">
+                        <p><span class="font-bold text-indigo-600">眼力</span>：預見未來、策略思維</p>
+                        <p><span class="font-bold text-indigo-600">魅力</span>：情感連結、激勵他人</p>
+                        <p><span class="font-bold text-indigo-600">動力</span>：執行力、完成任務</p>
+                        <p><span class="font-bold text-indigo-600">魄力</span>：冒險決策、承擔風險</p>
+                        <p><span class="font-bold text-indigo-600">德力</span>：誠信、價值觀</p>
+                    </div>
+                </div>
+
+                <!-- MBTI Spectrum -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">MBTI 傾向光譜</h3>
+                    <div class="space-y-4">
+                        <!-- EI -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span class="text-blue-600">內向 (I)</span>
+                                <span class="text-orange-500">外向 (E)</span>
+                            </div>
+                            <div class="h-4 bg-gray-200 rounded-full overflow-hidden relative">
+                                <div id="bar-ie" class="absolute top-0 bottom-0 bg-gradient-to-r from-blue-400 to-orange-400 w-full"></div>
+                                <div id="marker-ie" class="absolute top-0 bottom-0 w-1 bg-black h-full transform -translate-x-1/2" style="left: 50%"></div>
+                            </div>
+                        </div>
+                        <!-- SN -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span class="text-blue-600">實感 (S)</span>
+                                <span class="text-orange-500">直覺 (N)</span>
+                            </div>
+                            <div class="h-4 bg-gray-200 rounded-full overflow-hidden relative">
+                                <div id="bar-sn" class="absolute top-0 bottom-0 bg-gradient-to-r from-blue-400 to-orange-400 w-full"></div>
+                                <div id="marker-sn" class="absolute top-0 bottom-0 w-1 bg-black h-full transform -translate-x-1/2" style="left: 50%"></div>
+                            </div>
+                        </div>
+                        <!-- TF -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span class="text-blue-600">思考 (T)</span>
+                                <span class="text-orange-500">情感 (F)</span>
+                            </div>
+                            <div class="h-4 bg-gray-200 rounded-full overflow-hidden relative">
+                                <div id="bar-tf" class="absolute top-0 bottom-0 bg-gradient-to-r from-blue-400 to-orange-400 w-full"></div>
+                                <div id="marker-tf" class="absolute top-0 bottom-0 w-1 bg-black h-full transform -translate-x-1/2" style="left: 50%"></div>
+                            </div>
+                        </div>
+                        <!-- JP -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span class="text-blue-600">判斷 (J)</span>
+                                <span class="text-orange-500">感知 (P)</span>
+                            </div>
+                            <div class="h-4 bg-gray-200 rounded-full overflow-hidden relative">
+                                <div id="bar-jp" class="absolute top-0 bottom-0 bg-gradient-to-r from-blue-400 to-orange-400 w-full"></div>
+                                <div id="marker-jp" class="absolute top-0 bottom-0 w-1 bg-black h-full transform -translate-x-1/2" style="left: 50%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <p class="text-sm text-gray-500">您的 MBTI 傾向代碼：<span id="mbti-code" class="font-bold text-xl text-indigo-700">----</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis & Advice -->
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-2"></i> 第一性原理分析與建議
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                        <h4 class="font-bold text-green-800 mb-2">✅ 您的本質優勢 (強項)</h4>
+                        <ul id="strength-list" class="list-disc list-inside text-gray-700 space-y-1 text-sm"></ul>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-lg border border-red-100">
+                        <h4 class="font-bold text-red-800 mb-2">⚠️ 潛在盲點 (弱項)</h4>
+                        <ul id="weakness-list" class="list-disc list-inside text-gray-700 space-y-1 text-sm"></ul>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="font-bold text-indigo-800 text-lg mb-2">🏛️ 教會合適位置</h4>
+                        <p id="church-role-text" class="text-gray-700 leading-relaxed"></p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-indigo-800 text-lg mb-2">💡 孔老師的建議</h4>
+                        <div id="kung-advice" class="text-gray-700 leading-relaxed space-y-3 bg-gray-50 p-4 rounded border-l-4 border-indigo-500"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center pb-8">
+                <button onclick="window.print()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-full shadow transition mr-4">
+                    <i class="fas fa-print mr-2"></i>列印 / 存成 PDF
+                </button>
+                <button onclick="location.reload()" class="bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 font-bold py-3 px-8 rounded-full shadow transition">
+                    重新測驗
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-200 text-center py-4 text-xs text-gray-500">
+        <p>© 2025 教會領袖潛能測評 | 基於孔毅《贏在扭轉力》架構設計</p>
+    </footer>
+
+    <script>
+        // --- Data: Questions ---
+        // Scoring: 1-5. 
+        // Five Forces: envision, energize, execute, edge, ethics.
+        // MBTI dimensions: E, I, S, N, T, F, J, P. 
+        // Mapping based on the prompt's explicit tags. 
+        // If a tag is like (N), score 5 adds 5 to N, score 1 adds 1 to N (or 5 to S in a binary, but let's accumulate points for listed traits).
+        // Since MBTI is dichotomous, I will add points to specific buckets.
+        
+        const sections = [
+            {
+                id: 'envision',
+                title: 'I. 眼力 (Envision)',
+                desc: '核心概念：知識中心、策略能力、獨立思考、區分原則、預見未來',
+                questions: [
+                    { t: "比起按部就班執行現有計畫，我更喜歡構思教會未來 3-5 年的願景。", m: ["N"] },
+                    { t: "在查經或聽道時，我常能從細節中歸納出與眾不同的宏觀結論（抽象性）。", m: ["N"] },
+                    { t: "遇到教會難題，我習慣先問「為什麼不行？」(Why not) 而非只看「發生了什麼？」(What happened)。", m: ["N", "P"] },
+                    { t: "我能輕易看出目前事工流程中的「盲點」，並提出具體的創新方案。", m: ["T", "N"] },
+                    { t: "比起關心會友當下的情緒，我更常思考這件事對教會長期發展的影響。", m: ["T"] },
+                    { t: "我不喜歡重複性的行政瑣事，那會讓我感到枯燥乏味。", m: ["N"] }, // Implies High N dislikes routine (S)
+                    { t: "我擅長運用「區分原則」，找出我們小組或事工那一項「唯一」的特色。", m: ["N"] },
+                    { t: "在混亂的資訊中，我能快速抓出問題的中心點（關聯性）。", m: ["T", "N"] },
+                    { t: "我常閱讀神學、趨勢或跨領域的書籍，並思考如何應用於教會轉型。", m: ["N"] },
+                    { t: "對於教會的傳統做法，我傾向於挑戰並尋求優化，而非蕭規曹隨。", m: ["N", "T"] },
+                    { t: "我做決策時，習慣先在腦中「模擬未來」，預演各種可能的結果。", m: ["N"] },
+                    { t: "我認為教會的發展不能只靠努力（99%汗水），更要找到那關鍵的 1% 靈感。", m: ["N"] },
+                    { t: "我擅長將復雜的神學概念簡化為大家能聽懂的圖表或邏輯。", m: ["T"] },
+                    { t: "我對「尚未發生」的事工機會比「已經存在」的事工更感興趣。", m: ["N"] },
+                    { t: "我常能預判事工推動後可能遇到的阻力，並提前想好B計畫。", m: ["J", "N"] },
+                    { t: "我認為領袖的首要責任是「指引方向」，而非「管理細節」。", m: ["N"] }
+                ]
+            },
+            {
+                id: 'energize',
+                title: 'II. 魅力 (Energize)',
+                desc: '核心概念：情感中心、情緒管理、激勵他人、感召力、共贏法則',
+                questions: [
+                    { t: "在教會小組中，我能敏銳察覺到誰正處於低潮，並主動關心。", m: ["F"] },
+                    { t: "我擅長處理人際衝突，能讓爭執的雙方都感到被理解（心靈陽台）。", m: ["F"] },
+                    { t: "即使面對我不喜歡的會友，我也能控制情緒，不讓場面失控。", m: ["F", "T"] }, // High EQ
+                    { t: "我認為「利他」是最好的「利己」，幫助同工成功就是我的成功。", m: ["F"] },
+                    { t: "與人互動能讓我恢復能量，長時間獨處反而讓我感到疲憊。", m: ["E"] },
+                    { t: "我能夠清楚表達自己的情感，並感染周圍的人投入敬拜或事工。", m: ["E", "F"] },
+                    { t: "我傾向於用「感召式」而非「權威式」的方式帶領志工團隊。", m: ["F"] },
+                    { t: "我能記住會友的個人細節（如生日、代禱事項），並適時給予驚喜。", m: ["S", "F"] },
+                    { t: "在溝通時，我習慣先「積極聆聽」，確認聽懂對方感受後再回應。", m: ["F"] },
+                    { t: "我不介意展現自己的脆弱，認為這樣能與弟兄姊妹建立更深的連結。", m: ["F"] },
+                    { t: "遇到教會內的批評，我能先反思自己，而不是急著辯解或反擊。", m: ["F"] },
+                    { t: "我喜歡舉辦聚會或愛宴，看到大家聚在一起讓我感到滿足。", m: ["E", "F"] },
+                    { t: "我能分辨出團隊中的「意見領袖」，並懂得如何與他們建立關係。", m: ["E"] },
+                    { t: "我認為維護團隊的和諧氣氛比堅持任務的高效率更重要。", m: ["F"] },
+                    { t: "我善於發現別人的優點，並經常給予口頭上的讚美與肯定。", m: ["F"] },
+                    { t: "在帶領新人時，我能讓他們感到被接納和歸屬感。", m: ["F"] }
+                ]
+            },
+            {
+                id: 'execute',
+                title: 'III. 動力 (Execute)',
+                desc: '核心概念：驅動中心、執行力、徹底執行、先深後博、簡單原則',
+                questions: [
+                    { t: "一旦設定了事工目標，我會擬定詳細的步驟並堅持執行到底。", m: ["J"] },
+                    { t: "我擅長將復雜的教會活動拆解成簡單、可操作的流程（簡單原則）。", m: ["J"] },
+                    { t: "我有「當下原則」，今天能做完的事絕不拖到明天。", m: ["J"] },
+                    { t: "面對枯燥重複的事務性服事（如排椅子、音控），我能耐心地持續做。", m: ["S", "J"] },
+                    { t: "我認為承諾就是債務，答應了服事就一定要準時完成。", m: ["J"] },
+                    { t: "我做事講求效率，不喜歡開冗長而沒有結論的會議。", m: ["J", "T"] },
+                    { t: "在專案執行中，我會定期檢核進度，確保沒有偏離軌道。", m: ["J"] },
+                    { t: "我傾向於「先深後博」，先把一項服事做到極致，再接其他工作。", m: ["J"] },
+                    { t: "遇到困難時，我會嘗試不同方法（實驗原則），直到問題解決。", m: ["P", "J"] },
+                    { t: "我不喜歡最後一刻才趕工，習慣提前把講章或計畫準備好。", m: ["J"] },
+                    { t: "我相信「一萬小時定律」，願意在某項技能（如敬拜、講道）上長期苦練。", m: ["J"] },
+                    { t: "我會主動優化事工流程，減少不必要的人力浪費。", m: ["T", "J"] },
+                    { t: "當計畫趕不上變化時，我會感到焦慮，希望能盡快恢復秩序。", m: ["J"] },
+                    { t: "我重視服事的具體成果（如人數增長、活動滿意度），勝過過程的感覺。", m: ["T", "J"] },
+                    { t: "我能為了達成目標而拒絕其他不相關的邀約（集中原則）。", m: ["J"] },
+                    { t: "我習慣列出「待辦清單」並逐一完成，這讓我有成就感。", m: ["J"] }
+                ]
+            },
+            {
+                id: 'edge',
+                title: 'IV. 魄力 (Edge)',
+                desc: '核心概念：意志中心、決策能力、膽識、管理改變、不受制於環境',
+                questions: [
+                    { t: "當教會面臨危機或突發狀況時，我敢於在資訊不足的情況下做決定。", m: ["P", "T"] },
+                    { t: "我不害怕改變，甚至會主動推動教會進行必要的改革。", m: ["P", "N"] },
+                    { t: "為了福音的緣故，我願意承擔失敗的風險去嘗試新事工（如職場宣教）。", m: ["P"] },
+                    { t: "面對反對聲浪，只要確認符合真理與異象，我敢於堅持立場。", m: ["T"] },
+                    { t: "我能在壓力下保持冷靜，不會因恐懼而癱瘓行動。", m: ["T"] },
+                    { t: "當發現某項事工已經過時無效，我敢於喊停（剪枝），即使會得罪人。", m: ["T"] },
+                    { t: "我視逆境為成長的機會，相信能「贏在拐點」。", m: ["N", "P"] },
+                    { t: "我不喜歡墨守成規，對於「我們以前都這樣做」的說法感到不耐。", m: ["N", "P"] },
+                    { t: "我敢於挑戰權威或既有體制，如果那是為了更好的結果。", m: ["T", "P"] },
+                    { t: "在關鍵時刻（Moment of Truth），我能克服人性的軟弱，做出艱難選擇。", m: ["T"] },
+                    { t: "我願意走出舒適圈，去接觸我不熟悉的族群或領域。", m: ["E", "P"] },
+                    { t: "我認為「平庸」比「失敗」更可怕，教會不應安於現狀。", m: ["N", "T"] },
+                    { t: "當環境不利時（如資源短缺），我能運用「借力使力」的方法突圍。", m: ["N", "P"] },
+                    { t: "我能夠承受孤獨，即使眾人不看好，我也能獨自前行。", m: ["I", "T"] },
+                    { t: "我對於未知充滿好奇，喜歡探索教會牆外的新鮮事物。", m: ["P"] },
+                    { t: "我能快速從失敗中反彈（Resilience），不會沈溺於挫折感。", m: ["T"] }
+                ]
+            },
+            {
+                id: 'ethics',
+                title: 'V. 德力 (Ethics)',
+                desc: '核心概念：良知中心、誠信、信仰本能、正直、雙職事奉觀',
+                questions: [
+                    { t: "我認為「誠信」比「能力」更重要，是服事的底線。", m: ["F", "T"] }, // Both value this, but T might see it as logic/rule, F as value.
+                    { t: "在職場或教會，即使沒人看見，我也會堅守道德原則（勿以惡小而為之）。", m: ["J"] },
+                    { t: "我相信工作本身就是一種事奉（牆內牆外無聖俗之分）。", m: ["N", "F"] },
+                    { t: "我做決定的最高準則不是利益，而是是否榮耀神、造就人。", m: ["F"] },
+                    { t: "我言行一致，答應的事一定會盡力做到，不輕易食言。", m: ["J"] },
+                    { t: "我尊重每一個人，無論他在教會的職位高低。", m: ["F"] },
+                    { t: "我願意為了團隊的益處而犧牲個人的利益（共贏法則）。", m: ["F"] },
+                    { t: "面對利益衝突時，我能堅守信仰立場，不妥協。", m: ["T", "J"] },
+                    { t: "我認為教會的資源應該優先用於幫助弱勢，而非錦上添花。", m: ["F"] },
+                    { t: "我對神有絕對的信靠，相信祂在掌權，即使環境看似絕望。", m: ["F"] },
+                    { t: "我是一個值得信賴的人，別人在我面前願意分享秘密。", m: ["F"] },
+                    { t: "我追求卓越（Excellence），因為這反映了我對神的敬畏。", m: ["J"] },
+                    { t: "我勇於承認錯誤，並向受影響的人道歉。", m: ["F"] },
+                    { t: "我不會為了達成目的而不擇手段，過程與結果同樣重要。", m: ["J"] },
+                    { t: "我清楚知道自己「是誰」（Identity），不被外在的職稱定義。", m: ["N"] },
+                    { t: "我渴望在職場和生活中活出基督的樣式，而不僅是在教堂裡。", m: ["N"] }
+                ]
+            }
+        ];
+
+        let currentPage = 0;
+        let userAnswers = {}; // Mapping "sectionIndex-questionIndex" -> score (1-5)
+
+        // --- Init Logic ---
+        function startQuiz() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+            renderPage();
+        }
+
+        function renderPage() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            const section = sections[currentPage];
+            
+            // Update Headers
+            document.getElementById('section-title').textContent = section.title;
+            document.getElementById('section-desc').textContent = section.desc;
+            
+            // Update Progress
+            const progress = ((currentPage) / sections.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `進度: ${currentPage + 1}/${sections.length} 部分`;
+
+            // Render Questions
+            section.questions.forEach((q, qIndex) => {
+                const qKey = `${currentPage}-${qIndex}`;
+                const savedVal = userAnswers[qKey] || 3;
+
+                const qEl = document.createElement('div');
+                qEl.className = "bg-white p-5 rounded-lg shadow-sm border border-gray-100 transition hover:shadow-md";
+                qEl.innerHTML = `
+                    <div class="mb-3 font-medium text-lg text-gray-800">${qIndex + 1}. ${q.t}</div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-xs text-gray-400 w-12 text-right">非常<br>不同意</span>
+                        <input type="range" min="1" max="5" value="${savedVal}" 
+                               class="slider-thumb w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                               oninput="updateValue('${qKey}', this.value)">
+                        <span class="text-xs text-gray-400 w-12">非常<br>同意</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-400 mt-1 px-1">
+                        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+                    </div>
+                `;
+                container.appendChild(qEl);
+            });
+
+            // Buttons
+            document.getElementById('prev-btn').classList.toggle('hidden', currentPage === 0);
+            if (currentPage === sections.length - 1) {
+                document.getElementById('next-btn').classList.add('hidden');
+                document.getElementById('submit-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('submit-btn').classList.add('hidden');
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateValue(key, val) {
+            userAnswers[key] = parseInt(val);
+        }
+
+        function nextPage() {
+            // Check if current page is answered? Optional. Let's assume defaults (3) if untouched.
+            // But better to make sure defaults are set.
+            sections[currentPage].questions.forEach((_, idx) => {
+                if (!userAnswers[`${currentPage}-${idx}`]) {
+                    userAnswers[`${currentPage}-${idx}`] = 3; // Default
+                }
+            });
+            currentPage++;
+            renderPage();
+        }
+
+        function prevPage() {
+            currentPage--;
+            renderPage();
+        }
+
+        // --- Calculation Logic ---
+        function calculateResults() {
+            // Scores
+            let xqScores = { envision: 0, energize: 0, execute: 0, edge: 0, ethics: 0 };
+            let mbtiScores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+
+            sections.forEach((section, sIdx) => {
+                section.questions.forEach((q, qIdx) => {
+                    const score = userAnswers[`${sIdx}-${qIdx}`] || 3;
+                    
+                    // XQ Score (Normalize to max 100 roughly, or just sum)
+                    // Each section has 16 questions. Max raw score = 16 * 5 = 80. Min = 16.
+                    xqScores[section.id] += score;
+
+                    // MBTI Logic
+                    // 1-2: Negative weight or add to opposite?
+                    // 4-5: Positive weight to listed tags.
+                    // 3: Neutral.
+                    // Simple approach: Add score to listed tags.
+                    // But we need to balance. E.g. If question implies N, a 5 adds to N. A 1 adds to S (opposite)?
+                    // Or just strict point accumulation. 
+                    // Let's use: (Score - 3). 
+                    // If Score > 3: Add (Score - 3) to listed tags.
+                    // If Score < 3: Add (3 - Score) to OPPOSITE tags? 
+                    // MBTI Opposites: E-I, S-N, T-F, J-P.
+                    // This is more accurate for a spectrum.
+                    
+                    const weight = score - 3; // -2, -1, 0, 1, 2
+                    
+                    q.m.forEach(tag => {
+                        if (weight > 0) {
+                            mbtiScores[tag] += weight;
+                        } else if (weight < 0) {
+                            // Add absolute weight to opposite
+                            const opposite = getOpposite(tag);
+                            if (opposite) mbtiScores[opposite] += Math.abs(weight);
+                        }
+                    });
+                });
+            });
+
+            // Normalize XQ to 10 scale for chart
+            // Max 80. Val / 80 * 10.
+            const xqData = [
+                (xqScores.envision / 80 * 10).toFixed(1),
+                (xqScores.energize / 80 * 10).toFixed(1),
+                (xqScores.execute / 80 * 10).toFixed(1),
+                (xqScores.edge / 80 * 10).toFixed(1),
+                (xqScores.ethics / 80 * 10).toFixed(1)
+            ];
+
+            // Determine MBTI Type
+            let mbtiType = "";
+            mbtiType += mbtiScores.E >= mbtiScores.I ? "E" : "I";
+            mbtiType += mbtiScores.S >= mbtiScores.N ? "S" : "N";
+            mbtiType += mbtiScores.T >= mbtiScores.F ? "T" : "F";
+            mbtiType += mbtiScores.J >= mbtiScores.P ? "J" : "P";
+
+            showResults(xqData, mbtiScores, mbtiType);
+        }
+
+        function getOpposite(tag) {
+            const pairs = { 'E':'I', 'I':'E', 'S':'N', 'N':'S', 'T':'F', 'F':'T', 'J':'P', 'P':'J' };
+            return pairs[tag];
+        }
+
+        function showResults(xqData, mbtiScores, mbtiType) {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // 1. Render Radar Chart
+            const ctx = document.getElementById('xqChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['眼力 (Envision)', '魅力 (Energize)', '動力 (Execute)', '魄力 (Edge)', '德力 (Ethics)'],
+                    datasets: [{
+                        label: '扭轉五力分數 (1-10)',
+                        data: xqData,
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: { display: false },
+                            suggestedMin: 0,
+                            suggestedMax: 10
+                        }
+                    }
+                }
+            });
+
+            // 2. Render MBTI Spectrum Bars
+            updateSpectrum('ie', mbtiScores.I, mbtiScores.E);
+            updateSpectrum('sn', mbtiScores.S, mbtiScores.N);
+            updateSpectrum('tf', mbtiScores.T, mbtiScores.F);
+            updateSpectrum('jp', mbtiScores.J, mbtiScores.P);
+            document.getElementById('mbti-code').textContent = mbtiType;
+
+            // 3. Logic: First Principles Analysis
+            // Logic derived from Prompt:
+            // Pioneer: High Edge, High Envision, NT/E
+            // Shepherd: High Energize, High Ethics, SF/F
+            // Steward: High Execute, High Ethics, SJ/T
+            // Visionary: High Envision, High Ethics, NF/I
+            
+            // We use the normalized XQ scores (0-10)
+            const scores = {
+                envision: parseFloat(xqData[0]),
+                energize: parseFloat(xqData[1]),
+                execute: parseFloat(xqData[2]),
+                edge: parseFloat(xqData[3]),
+                ethics: parseFloat(xqData[4])
+            };
+
+            let archetype = "探索者";
+            let desc = "";
+            let strengths = [];
+            let weaknesses = [];
+            let roleAdvice = "";
+            let kungAdvice = "";
+
+            // Simple logic: Find top 2 forces to determine archetype
+            // Or use the MBTI + High Score mix
+            
+            // Calculate affinity scores for each archetype
+            const pioneerScore = scores.edge + scores.envision + (mbtiType.includes('NT') ? 2 : 0) + (mbtiType.includes('E') ? 1 : 0);
+            const shepherdScore = scores.energize + scores.ethics + (mbtiType.includes('SF') ? 2 : 0) + (mbtiType.includes('F') ? 1 : 0);
+            const stewardScore = scores.execute + scores.ethics + (mbtiType.includes('SJ') ? 2 : 0) + (mbtiType.includes('T') ? 1 : 0);
+            const visionaryScore = scores.envision + scores.ethics + (mbtiType.includes('NF') ? 2 : 0) + (mbtiType.includes('I') ? 1 : 0);
+
+            const maxScore = Math.max(pioneerScore, shepherdScore, stewardScore, visionaryScore);
+
+            if (maxScore === pioneerScore) {
+                archetype = "開拓者 (The Pioneer)";
+                desc = "您具有「馬」的特質，擁有強大的策略與決斷力，適合從無到有打破現狀。";
+                strengths = ["策略規劃", "危機處理", "膽識與決斷", "看見盲點"];
+                weaknesses = ["情感連結較弱", "缺乏耐心", "容易忽略細節", "可能過於強勢"];
+                roleAdvice = "<strong>適合位置：</strong>牆外/使徒性事奉。如職場宣教、新事工研發、開拓教會。<br><strong>不適合：</strong>長期陪伴的牧養、繁瑣的行政維護。";
+                kungAdvice = "不要強迫自己變成一隻溫馴的羊。神呼召你在職場（牆外）做王，運用你的專業解決難題，這就是你的祭壇。你需要一個「魅力型」的副手來補足人際關係。";
+            } else if (maxScore === shepherdScore) {
+                archetype = "牧養者 (The Shepherd)";
+                desc = "您具有「羊」的特質，擁有極高的情感渲染力與同理心，是團隊的黏合劑。";
+                strengths = ["激勵人心", "建立信任", "營造和諧", "察覺需求"];
+                weaknesses = ["決策優柔寡斷", "難以推動劇烈改革", "容易情緒耗竭", "過度遷就"];
+                roleAdvice = "<strong>適合位置：</strong>牆內/牧養性事奉。如小組長、探訪、協談、兒童主日學、迎新關懷。<br><strong>不適合：</strong>大刀闊斧的組織改革、需要冷酷決策的職位。";
+                kungAdvice = "情緒是用來「激勵」人的，不是用來「勒索」人的。請練習「心靈陽台」，避免過度捲入會友的負面情緒。學習在關鍵時刻不受人情包袱影響，做出正確決定。";
+            } else if (maxScore === stewardScore) {
+                archetype = "管理者 (The Steward)";
+                desc = "您是忠心的管家，擁有強大的執行力與責任感，能將異象落地執行。";
+                strengths = ["貫徹執行", "流程優化", "誠信可靠", "細節管理"];
+                weaknesses = ["缺乏創新冒險", "過於固執SOP", "對模糊地帶感到焦慮", "靈活性不足"];
+                roleAdvice = "<strong>適合位置：</strong>牆內/治理性事奉。如行政管理、總務、財務、活動總召、音控/後勤。<br><strong>不適合：</strong>需要高度創意發想或變動極大的開拓性任務。";
+                kungAdvice = "承諾就是債務，您的誠信是最大資產。但要操練「脫框思考」，不要被SOP綁死。試著欣賞那些天馬行空的「眼力型」同工，他們能帶您看見不一樣的風景。";
+            } else {
+                archetype = "先知/謀士 (The Visionary)";
+                desc = "您是能夠看見未來的智者，結合了對真理的洞察與對人的關懷。";
+                strengths = ["指引方向", "洞察真理", "堅持原則", "深度思考"];
+                weaknesses = ["執行力較弱", "行動猶豫", "不喜高頻社交", "過於理想化"];
+                roleAdvice = "<strong>適合位置：</strong>牆內+牆外/先知性事奉。如講道、文字事工、策略顧問、代禱者、神學教育。<br><strong>不適合：</strong>瑣碎的行政執行、高強度的公關社交活動。";
+                kungAdvice = "您需要行動力強的夥伴（動力型）把想法落地，否則異象容易淪為空談。對於「牆內」與「牆外」不要設限，您的洞察力在職場高層決策中同樣珍貴。";
+            }
+
+            // Update UI
+            document.getElementById('archetype-badge').textContent = archetype;
+            document.getElementById('archetype-desc').textContent = desc;
+            
+            const sList = document.getElementById('strength-list');
+            sList.innerHTML = strengths.map(s => `<li>${s}</li>`).join('');
+            
+            const wList = document.getElementById('weakness-list');
+            wList.innerHTML = weaknesses.map(w => `<li>${w}</li>`).join('');
+
+            document.getElementById('church-role-text').innerHTML = roleAdvice;
+            document.getElementById('kung-advice').innerHTML = kungAdvice;
+        }
+
+        function updateSpectrum(id, leftVal, rightVal) {
+            const total = leftVal + rightVal;
+            const percentage = total === 0 ? 50 : (rightVal / total) * 100; // Right side %
+            // Move marker. 50% is center.
+            // If percentage is 0 (All Left), marker at 0.
+            document.getElementById(`marker-${id}`).style.left = `${percentage}%`;
+        }
+
+    </script>
+</body>
+</html>
